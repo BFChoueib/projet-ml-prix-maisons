@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Prédiction du prix des maisons — KNN vs Random Forest</title>
+  <meta name="description" content="Projet de Machine Learning : prédiction du prix des maisons sur le dataset California Housing, comparaison de KNN et Random Forest.">
+  <style>
+    :root {
+      --dark: #1f3864;
+      --accent: #2e74b5;
+      --light: #eaf1fb;
+      --gray: #5a6270;
+      --bg: #f5f7fb;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: #1d2433;
+      background: var(--bg);
+      line-height: 1.65;
+    }
+    header {
+      background: linear-gradient(135deg, #1f3864 0%, #2e74b5 100%);
+      color: #fff;
+      padding: 56px 24px 44px;
+      text-align: center;
+    }
+    header .kicker {
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-size: 12px;
+      opacity: .85;
+      margin-bottom: 12px;
+    }
+    header h1 {
+      margin: 0 0 10px;
+      font-size: clamp(30px, 5vw, 48px);
+      line-height: 1.15;
+    }
+    header p.subtitle {
+      margin: 0 auto;
+      max-width: 720px;
+      font-size: 18px;
+      opacity: .95;
+    }
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 32px 20px 60px;
+    }
+    .card {
+      background: #fff;
+      border-radius: 14px;
+      padding: 26px 28px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 18px rgba(20, 40, 80, .08);
+    }
+    h2 {
+      color: var(--dark);
+      margin-top: 0;
+      font-size: 24px;
+    }
+    h3 { color: var(--accent); margin-bottom: 6px; }
+    a { color: var(--accent); }
+    .metrics {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0 6px;
+    }
+    .metrics th, .metrics td {
+      padding: 11px 12px;
+      border-bottom: 1px solid #e3e8f0;
+      text-align: center;
+    }
+    .metrics th {
+      background: var(--dark);
+      color: #fff;
+      font-weight: 600;
+    }
+    .metrics tr.best td {
+      background: var(--light);
+      font-weight: 700;
+    }
+    .badge {
+      display: inline-block;
+      background: var(--light);
+      color: var(--dark);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      margin: 4px 6px 4px 0;
+    }
+    .buttons {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 18px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 12px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 14px;
+      background: var(--dark);
+      color: #fff;
+      transition: .15s;
+    }
+    .btn:hover { background: #16284a; }
+    .btn.secondary {
+      background: #fff;
+      color: var(--dark);
+      border: 1px solid #c9d4e6;
+    }
+    .btn.secondary:hover { background: var(--light); }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 18px;
+      margin-top: 14px;
+    }
+    figure { margin: 0; }
+    figure img {
+      width: 100%;
+      border-radius: 10px;
+      border: 1px solid #e3e8f0;
+      background: #fff;
+    }
+    figcaption {
+      font-size: 13px;
+      color: var(--gray);
+      text-align: center;
+      margin-top: 6px;
+    }
+    ul.clean { padding-left: 20px; }
+    ul.clean li { margin-bottom: 6px; }
+    .note {
+      background: var(--light);
+      border-left: 4px solid var(--accent);
+      padding: 14px 18px;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+    footer {
+      text-align: center;
+      color: var(--gray);
+      font-size: 13px;
+      padding: 24px 16px 40px;
+    }
+    @media print {
+      header { background: #1f3864 !important; -webkit-print-color-adjust: exact; }
+      .buttons { display: none; }
+      .card { box-shadow: none; border: 1px solid #ddd; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="kicker">Projet de Machine Learning — Licence GLSI, FSM</div>
+  <h1>Prédiction du prix des maisons</h1>
+  <p class="subtitle">Comparaison de KNN et Random Forest sur le dataset California Housing</p>
+</header>
+
+<main class="container">
+
+  <section class="card">
+    <h2>Résumé</h2>
+    <p>
+      Ce projet compare deux algorithmes de <strong>régression supervisée</strong> pour prédire le prix médian
+      d'un quartier en Californie : <strong>KNeighborsRegressor</strong> (KNN, k = 5) et
+      <strong>RandomForestRegressor</strong> (100 arbres). Les données sont séparées en 80 % train / 20 % test,
+      et le prétraitement (imputation par la médiane, normalisation, encodage one-hot) est placé dans un
+      <strong>Pipeline</strong> pour éviter toute fuite de données.
+    </p>
+    <div>
+      <span class="badge">20 640 quartiers</span>
+      <span class="badge">9 variables</span>
+      <span class="badge">Régression</span>
+      <span class="badge">scikit-learn</span>
+      <span class="badge">Google Colab</span>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Résultats</h2>
+    <table class="metrics">
+      <thead>
+        <tr><th>Modèle</th><th>MAE (dollars)</th><th>RMSE (dollars)</th><th>R²</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>KNN</td><td>40 763,48</td><td>61 309,75</td><td>0,71</td></tr>
+        <tr class="best"><td>Random Forest</td><td>31 628,41</td><td>48 941,70</td><td>0,82</td></tr>
+      </tbody>
+    </table>
+    <p class="note">
+      La forêt aléatoire obtient les meilleures performances sur les trois métriques. Elle capture mieux les
+      relations non linéaires et les interactions entre le revenu et la localisation, et la moyenne de 100 arbres
+      réduit le sur-apprentissage.
+    </p>
+  </section>
+
+  <section class="card">
+    <h2>Documents</h2>
+    <p>Le rapport complet, le guide de soutenance et le notebook sont disponibles ci-dessous.</p>
+    <div class="buttons">
+      <a class="btn" href="Rapport_Projet_ML_Prix_Maisons.pdf" download>Rapport (PDF)</a>
+      <a class="btn secondary" href="Rapport_Projet_ML_Prix_Maisons.docx" download>Rapport (Word)</a>
+      <a class="btn" href="Guide_Soutenance_Projet_ML.pdf" download>Guide de soutenance (PDF)</a>
+      <a class="btn secondary" href="Guide_Soutenance_Projet_ML.docx" download>Guide (Word)</a>
+      <a class="btn secondary" href="Projet_ML_Prix_Maisons.ipynb" download>Notebook (.ipynb)</a>
+      <a class="btn secondary" href="https://colab.research.google.com/github/BFChoueib/projet-ml-prix-maisons/blob/main/Projet_ML_Prix_Maisons.ipynb" target="_blank" rel="noopener">Ouvrir dans Colab</a>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Quelques figures</h2>
+    <div class="grid">
+      <figure>
+        <img src="figures/fig4_prediction.png" alt="Prix réels vs prix prédits pour KNN et Random Forest">
+        <figcaption>Prix réels vs prix prédits (KNN et Random Forest)</figcaption>
+      </figure>
+      <figure>
+        <img src="figures/fig5_importance.png" alt="Importance des variables pour la forêt aléatoire">
+        <figcaption>Importance des variables (Random Forest)</figcaption>
+      </figure>
+      <figure>
+        <img src="figures/fig3_map.png" alt="Carte des prix médians en Californie">
+        <figcaption>Carte des prix médians en Californie</figcaption>
+      </figure>
+      <figure>
+        <img src="figures/fig1_distribution.png" alt="Distribution du prix et du revenu">
+        <figcaption>Distribution du prix et du revenu médian</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Méthodologie</h2>
+    <ul class="clean">
+      <li><strong>Dataset :</strong> California Housing, 20 640 lignes × 10 colonnes, cible <code>median_house_value</code>.</li>
+      <li><strong>Prétraitement :</strong> imputation de <code>total_bedrooms</code> par la médiane, normalisation des variables numériques, encodage one-hot de <code>ocean_proximity</code>.</li>
+      <li><strong>Modèles :</strong> KNN (k = 5) et Random Forest (100 arbres, <code>random_state=42</code>).</li>
+      <li><strong>Évaluation :</strong> MAE, RMSE et R² sur 4 128 lignes de test.</li>
+      <li><strong>Variable la plus importante :</strong> <code>median_income</code> (0,49), puis <code>ocean_proximity_INLAND</code> (0,14).</li>
+    </ul>
+  </section>
+
+  <section class="card">
+    <h2>Limites</h2>
+    <ul class="clean">
+      <li>Chaque ligne représente un groupe de quartiers, pas une maison individuelle.</li>
+      <li>Le prix est plafonné à 500 001 dollars.</li>
+      <li>Les données datent du recensement de 1990.</li>
+      <li>Le modèle ne peut pas extrapoler au-delà des prix observés.</li>
+      <li>Plusieurs facteurs qualitatifs sont absents : état intérieur, école, bruit, vue.</li>
+    </ul>
+  </section>
+
+</main>
+
+<footer>
+  Projet réalisé par <strong>Choueib Ben Fraj</strong> — Licence GLSI, Faculté des Sciences de Monastir, 2026–2027.
+  <br>Code source sous licence MIT.
+</footer>
+
+</body>
+</html>

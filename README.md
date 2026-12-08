@@ -16,6 +16,14 @@ Comparaison de deux algorithmes de régression sur le dataset **California Housi
 
 La forêt aléatoire est le meilleur modèle : elle capture mieux les relations non linéaires et les interactions entre le revenu et la localisation, et la moyenne de 100 arbres réduit le sur-apprentissage.
 
+## Rapport en ligne
+
+La version web du projet est publiée sur **GitHub Pages** :
+
+**https://bfchoueib.github.io/projet-ml-prix-maisons/**
+
+Le rapport PDF, le guide de soutenance et les figures sont accessibles depuis cette page.
+
 ## Contenu du dépôt
 
 | Fichier | Description |
