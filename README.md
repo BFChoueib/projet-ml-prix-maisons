@@ -22,7 +22,7 @@ La version web du projet est publiée sur **GitHub Pages** :
 
 **https://bfchoueib.github.io/projet-ml-prix-maisons/**
 
-Le rapport PDF, le guide de soutenance et les figures sont accessibles depuis cette page.
+Le rapport PDF, le notebook et les figures sont accessibles depuis cette page.
 
 ## Contenu du dépôt
 
@@ -31,8 +31,6 @@ Le rapport PDF, le guide de soutenance et les figures sont accessibles depuis ce
 | `Projet_ML_Prix_Maisons.ipynb` | Notebook complet (6 étapes), déjà exécuté |
 | `Rapport_Projet_ML_Prix_Maisons.pdf` | Rapport final (11 pages) |
 | `Rapport_Projet_ML_Prix_Maisons.docx` | Rapport modifiable |
-| `Guide_Soutenance_Projet_ML.pdf` | Guide de préparation à la soutenance (10 pages, 30 questions) |
-| `Guide_Soutenance_Projet_ML.docx` | Guide modifiable |
 | `requirements.txt` | Bibliothèques nécessaires |
 
 ## Dataset
